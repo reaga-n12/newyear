@@ -1,683 +1,374 @@
-!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Happy New Year 2027 - Nakita</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background: #0a0a1a;
-            overflow: hidden;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        #canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            cursor: crosshair;
-        }
-
-        .message-container {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            text-align: center;
-            z-index: 100;
-            opacity: 0;
-            transition: opacity 2s;
-        }
-
-        .message-container.show {
-            opacity: 1;
-        }
-
-        .main-text {
-            color: white;
-            font-size: 28px;
-            margin-bottom: 15px;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
-            animation: glow 2s ease-in-out infinite alternate;
-        }
-
-        @keyframes glow {
-            from { text-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
-            to { text-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.6); }
-        }
-
-        .subtitle {
-            color: #ffd700;
-            font-size: 18px;
-            margin-bottom: 20px;
-            font-style: italic;
-        }
-
-        .start-btn {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: linear-gradient(45deg, #ff6b6b, #ffd93d);
-            border: none;
-            color: white;
-            padding: 20px 40px;
-            font-size: 20px;
-            border-radius: 50px;
-            cursor: pointer;
-            z-index: 200;
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
-            transition: all 0.3s;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); }
-            50% { transform: translate(-50%, -50%) scale(1.05); }
-        }
-
-        .start-btn:hover {
-            transform: translate(-50%, -50%) scale(1.1);
-            box-shadow: 0 0 50px rgba(255, 215, 0, 0.8);
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .counter {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            color: white;
-            font-size: 16px;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 10px 20px;
-            border-radius: 20px;
-            backdrop-filter: blur(10px);
-            z-index: 150;
-        }
-
-        .instruction {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 14px;
-            z-index: 150;
-            opacity: 0;
-            transition: opacity 1s;
-        }
-
-        .instruction.show {
-            opacity: 1;
-        }
-
-        .tap-effect {
-            position: fixed;
-            pointer-events: none;
-            z-index: 50;
-        }
-
-        .music-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(255, 255, 255, 0.2);
-            border: none;
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 20px;
-            z-index: 200;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s;
-        }
-
-        .music-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: scale(1.1);
-        }
-
-        .music-info {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            color: rgba(255, 255, 255, 0.6);
-            font-size: 11px;
-            z-index: 200;
-            text-align: right;
-            opacity: 0;
-            transition: opacity 1s;
-        }
-
-        .music-info.show {
-            opacity: 1;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Year 2027 in 60 languages</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&family=JetBrains+Mono&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0;font:600 15px system-ui,sans-serif}
+canvas{width:min(100vw,calc((100vh - 90px)*9/16));aspect-ratio:9/16}
+button{font:inherit;padding:12px 18px;border-radius:10px;border:0;margin:0 4px;cursor:pointer}
+</style>
 </head>
 <body>
-    <canvas id="canvas"></canvas>
-
-    <button class="start-btn" id="startBtn" onclick="startShow()">🎆 Tap to Celebrate 🎆</button>
-
-    <div class="counter hidden" id="counter">🌍 0 / 2027</div>
-    <div class="instruction" id="instruction">👆 Tap anywhere for fireworks!</div>
-
-    <div class="message-container" id="messageContainer">
-        <div class="main-text">✨ Happy New Year 2027 Nakita ✨</div>
-        <div class="subtitle">Wishing you 365 days of happiness and success 💫</div>
-    </div>
-
-    <button class="music-btn hidden" id="musicBtn" onclick="toggleMusic()">🎵</button>
-    <div class="music-info" id="musicInfo">🎵 French Romance - Royalty Free</div>
-
-    <script>
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        let fireworks = [];
-        let phase = 'greetings';
-        let phaseTimer = 0;
-        let moonParticles = [];
-        let greetings = [];
-        let displayedCount = 0;
-        let tapCount = 0;
-        let audioContext;
-        let isPlaying = false;
-        let musicNodes = [];
-
-        // Generate 2027 language variations
-        const languages = [
-            "Happy New Year", "Feliz Año Nuevo", "Bonne Année", "Frohes Neues Jahr", 
-            "Felice Anno Nuovo", "明けましておめでとう", "새해 복 많이 받으세요", 
-            "С Новым Годом", "新年快乐", "سنة جديدة سعيدة", "नया साल मुबारक",
-            "Selamat Tahun Baru", "สวัสดีปีใหม่", "Chuc Mung Nam Moi", "Mutlu Yıllar",
-            "Godt Nytår", "Gott Nytt År", "Onnellista Uutta Vuotta", "Szczęśliwego Nowego Roku",
-            "Šťastný Nový Rok", "Srečno Novo Leto", "La Multi Ani", "Καλή Χρονιά",
-            "Akdha Saida", "Shana Tova", "Hauoli Makahiki Hou", "Yeni Yılınız Kutlu Olsun",
-            "Feliz Ano Novo", "Bliadhna Mhath Ùr", "gelukkig nieuwjaar", "Urte Berri On",
-            "Bon Any Nou", "Feliz Aninovo", "Sretna Nova Godina", "Stastny Novy Rok",
-            "Head Uut Aastat", "Boldog Új Évet", "Gleðilegt Nýtt Ár", "Среќна Нова Година",
-            "Mwaka Mzuri", "Naya Saal Mubarak", "Nutan Varshabhinandan", "Hnouvo Chronia",
-            "S Novim Godom", "Felice Anno Nuovo", "Bonne Année", "Frohes Neues Jahr",
-            "Feliz Año Nuevo", "明けましておめでとう", "새해 복 많이 받으세요", "С Новым Годом"
-        ];
-
-        function generate2027Greetings() {
-            const greetings = [];
-            for (let i = 0; i < 2027; i++) {
-                const lang = languages[i % languages.length];
-                greetings.push({
-                    text: lang,
-                    id: i + 1,
-                    x: Math.random() * canvas.width,
-                    y: canvas.height + Math.random() * 1000,
-                    targetY: Math.random() * canvas.height * 0.8,
-                    speed: 2 + Math.random() * 3,
-                    opacity: 0,
-                    size: 12 + Math.random() * 6,
-                    color: `hsl(${Math.random() * 360}, 70%, 60%)`
-                });
-            }
-            return greetings;
-        }
-
-        function createGreetings() {
-            greetings = generate2027Greetings();
-            displayedCount = 0;
-        }
-
-        function createMoon() {
-            moonParticles = [];
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            const radius = Math.min(canvas.width, canvas.height) * 0.25;
-
-            for (let angle = 0; angle < Math.PI * 2; angle += 0.05) {
-                for (let r = 0; r < radius; r += 3) {
-                    const x = centerX + Math.cos(angle) * r;
-                    const y = centerY + Math.sin(angle) * r;
-                    moonParticles.push({
-                        x: x + (Math.random() - 0.5) * 200,
-                        y: y + (Math.random() - 0.5) * 200,
-                        targetX: x,
-                        targetY: y,
-                        size: 1 + Math.random() * 2,
-                        color: `hsl(45, 100%, ${70 + Math.random() * 25}%)`
-                    });
-                }
-            }
-        }
-
-        class Firework {
-            constructor(x, y, targetY, isSpecial = false) {
-                this.x = x;
-                this.y = y;
-                this.targetY = targetY;
-                this.speed = 8;
-                this.exploded = false;
-                this.particles = [];
-                this.isSpecial = isSpecial;
-                this.color = isSpecial ? 
-                    `hsl(${Math.random() * 60 + 30}, 100%, 60%)` : 
-                    `hsl(${Math.random() * 360}, 100%, 50%)`;
-            }
-
-            update() {
-                if (!this.exploded) {
-                    this.y -= this.speed;
-                    if (this.y <= this.targetY) {
-                        this.explode();
-                        playPopSound();
-                    }
-                } else {
-                    this.particles.forEach(p => {
-                        p.x += p.vx;
-                        p.y += p.vy;
-                        p.vy += 0.15;
-                        p.opacity -= 0.008;
-                        p.trail.push({x: p.x, y: p.y});
-                        if (p.trail.length > 5) p.trail.shift();
-                    });
-                    this.particles = this.particles.filter(p => p.opacity > 0);
-                }
-            }
-
-            explode() {
-                this.exploded = true;
-                const particleCount = this.isSpecial ? 150 : 80;
-                for (let i = 0; i < particleCount; i++) {
-                    const angle = (Math.PI * 2 * i) / particleCount;
-                    const velocity = this.isSpecial ? 
-                        3 + Math.random() * 7 : 
-                        2 + Math.random() * 5;
-                    this.particles.push({
-                        x: this.x,
-                        y: this.y,
-                        vx: Math.cos(angle) * velocity,
-                        vy: Math.sin(angle) * velocity,
-                        opacity: 1,
-                        size: this.isSpecial ? 2 + Math.random() * 4 : 2 + Math.random() * 3,
-                        trail: []
-                    });
-                }
-            }
-
-            draw() {
-                if (!this.exploded) {
-                    ctx.strokeStyle = this.color;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(this.x, this.y + 10);
-                    ctx.lineTo(this.x, this.y);
-                    ctx.stroke();
-
-                    ctx.fillStyle = this.color;
-                    ctx.beginPath();
-                    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    this.particles.forEach(p => {
-                        if (p.trail.length > 1) {
-                            ctx.strokeStyle = this.color;
-                            ctx.lineWidth = 1;
-                            ctx.globalAlpha = p.opacity * 0.3;
-                            ctx.beginPath();
-                            ctx.moveTo(p.trail[0].x, p.trail[0].y);
-                            p.trail.forEach(t => ctx.lineTo(t.x, t.y));
-                            ctx.stroke();
-                        }
-
-                        ctx.fillStyle = this.color;
-                        ctx.globalAlpha = p.opacity;
-                        ctx.beginPath();
-                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                        ctx.fill();
-                    });
-                    ctx.globalAlpha = 1;
-                }
-            }
-        }
-
-        function startShow() {
-            document.getElementById('startBtn').classList.add('hidden');
-            document.getElementById('counter').classList.remove('hidden');
-            createGreetings();
-            phase = 'greetings';
-            phaseTimer = 0;
-            animate();
-        }
-
-        function animate() {
-            ctx.fillStyle = 'rgba(10, 10, 26, 0.15)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            phaseTimer++;
-
-            if (phase === 'greetings') {
-                const batchSize = 10;
-                for (let i = 0; i < batchSize && displayedCount < greetings.length; i++) {
-                    const g = greetings[displayedCount];
-                    if (g.opacity === 0) {
-                        g.opacity = 0.1;
-                    }
-                    displayedCount++;
-                }
-
-                document.getElementById('counter').textContent = `🌍 ${displayedCount} / 2027`;
-
-                greetings.forEach((g, index) => {
-                    if (index < displayedCount) {
-                        if (g.y > g.targetY) {
-                            g.y -= g.speed;
-                            g.opacity = Math.min(1, g.opacity + 0.05);
-                        }
-
-                        ctx.fillStyle = g.color;
-                        ctx.globalAlpha = g.opacity;
-                        ctx.font = `${g.size}px Arial`;
-                        ctx.textAlign = 'center';
-                        ctx.fillText(g.text, g.x, g.y);
-                    }
-                });
-                ctx.globalAlpha = 1;
-
-                if (displayedCount >= 2027 && phaseTimer > 200) {
-                    phase = 'moon';
-                    createMoon();
-                    phaseTimer = 0;
-                    document.getElementById('counter').classList.add('hidden');
-                }
-            } else if (phase === 'moon') {
-                let formed = true;
-                moonParticles.forEach(p => {
-                    p.x += (p.targetX - p.x) * 0.08;
-                    p.y += (p.targetY - p.y) * 0.08;
-
-                    if (Math.abs(p.targetX - p.x) > 3) formed = false;
-
-                    ctx.fillStyle = p.color;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-
-                const centerX = canvas.width / 2;
-                const centerY = canvas.height / 2;
-                const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 200);
-                gradient.addColorStop(0, 'rgba(255, 215, 0, 0.1)');
-                gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
-                ctx.fillStyle = gradient;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                if (formed && phaseTimer > 80) {
-                    phase = 'explosion';
-                    explodeMoon();
-                    phaseTimer = 0;
-                    document.getElementById('instruction').classList.add('show');
-                    document.getElementById('musicBtn').classList.remove('hidden');
-                    document.getElementById('musicInfo').classList.add('show');
-                }
-            } else if (phase === 'explosion') {
-                if (phaseTimer % 15 === 0) {
-                    fireworks.push(new Firework(
-                        Math.random() * canvas.width,
-                        canvas.height,
-                        Math.random() * canvas.height * 0.5
-                    ));
-                }
-
-                if (phaseTimer > 150) {
-                    phase = 'message';
-                    document.getElementById('messageContainer').classList.add('show');
-                }
-            } else if (phase === 'message') {
-                if (Math.random() < 0.015) {
-                    fireworks.push(new Firework(
-                        Math.random() * canvas.width,
-                        canvas.height,
-                        Math.random() * canvas.height * 0.5
-                    ));
-                }
-            }
-
-            fireworks = fireworks.filter(f => !f.exploded || f.particles.length > 0);
-            fireworks.forEach(f => {
-                f.update();
-                f.draw();
-            });
-
-            requestAnimationFrame(animate);
-        }
-
-        function explodeMoon() {
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-
-            for (let i = 0; i < 15; i++) {
-                setTimeout(() => {
-                    fireworks.push(new Firework(
-                        centerX + (Math.random() - 0.5) * 300,
-                        centerY + (Math.random() - 0.5) * 300,
-                        centerY + (Math.random() - 0.5) * 300,
-                        true
-                    ));
-                }, i * 80);
-            }
-        }
-
-        canvas.addEventListener('click', (e) => {
-            if (phase === 'message' || phase === 'explosion') {
-                const rect = canvas.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-
-                fireworks.push(new Firework(x, canvas.height, y, true));
-                tapCount++;
-                playTapSound();
-                createRipple(x, y);
-            }
-        });
-
-        function createRipple(x, y) {
-            const ripple = document.createElement('div');
-            ripple.className = 'tap-effect';
-            ripple.style.left = x + 'px';
-            ripple.style.top = y + 'px';
-            ripple.style.width = '10px';
-            ripple.style.height = '10px';
-            ripple.style.border = '2px solid gold';
-            ripple.style.borderRadius = '50%';
-            ripple.style.transform = 'translate(-50%, -50%)';
-            document.body.appendChild(ripple);
-
-            ripple.animate([
-                { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-                { transform: 'translate(-50%, -50%) scale(10)', opacity: 0 }
-            ], {
-                duration: 1000,
-                easing: 'ease-out'
-            }).onfinish = () => ripple.remove();
-        }
-
-        // French-style royalty-free music using Web Audio API
-        function initAudio() {
-            if (!audioContext) {
-                audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            }
-        }
-
-        function createFrenchRomanceMusic() {
-            initAudio();
-
-            // Stop existing music
-            musicNodes.forEach(node => {
-                try {
-                    node.stop();
-                } catch(e) {}
-            });
-            musicNodes = [];
-
-            const masterGain = audioContext.createGain();
-            masterGain.gain.setValueAtTime(0.3, audioContext.currentTime);
-            masterGain.connect(audioContext.destination);
-            musicNodes.push(masterGain);
-
-            // Create a romantic French-style melody
-            const melody = [
-                { note: 523.25, time: 0, duration: 0.4 }, // C5
-                { note: 587.33, time: 0.4, duration: 0.4 }, // D5
-                { note: 659.25, time: 0.8, duration: 0.4 }, // E5
-                { note: 698.46, time: 1.2, duration: 0.6 }, // F5
-                { note: 659.25, time: 1.8, duration: 0.4 }, // E5
-                { note: 587.33, time: 2.2, duration: 0.4 }, // D5
-                { note: 523.25, time: 2.6, duration: 0.8 }, // C5
-                { note: 440.00, time: 3.4, duration: 0.4 }, // A4
-                { note: 493.88, time: 3.8, duration: 0.4 }, // B4
-                { note: 523.25, time: 4.2, duration: 1.2 }, // C5
-            ];
-
-            // Add accompaniment
-            const accompaniment = [
-                { note: 261.63, time: 0, duration: 0.8 }, // C4
-                { note: 349.23, time: 0.8, duration: 0.8 }, // F4
-                { note: 392.00, time: 1.6, duration: 0.8 }, // G4
-                { note: 349.23, time: 2.4, duration: 0.8 }, // F4
-                { note: 261.63, time: 3.2, duration: 0.8 }, // C4
-                { note: 392.00, time: 4.0, duration: 1.6 }, // G4
-            ];
-
-            // Play melody
-            melody.forEach(m => {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-
-                oscillator.type = 'sine';
-                oscillator.frequency.setValueAtTime(m.note, audioContext.currentTime + m.time);
-
-                gainNode.gain.setValueAtTime(0, audioContext.currentTime + m.time);
-                gainNode.gain.linearRampToValueAtTime(0.2, audioContext.currentTime + m.time + 0.05);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + m.time + m.duration);
-
-                oscillator.connect(gainNode);
-                gainNode.connect(masterGain);
-
-                oscillator.start(audioContext.currentTime + m.time);
-                oscillator.stop(audioContext.currentTime + m.time + m.duration);
-                musicNodes.push(oscillator);
-            });
-
-            // Play accompaniment
-            accompaniment.forEach(a => {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-
-                oscillator.type = 'triangle';
-                oscillator.frequency.setValueAtTime(a.note, audioContext.currentTime + a.time);
-
-                gainNode.gain.setValueAtTime(0, audioContext.currentTime + a.time);
-                gainNode.gain.linearRampToValueAtTime(0.15, audioContext.currentTime + a.time + 0.05);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + a.time + a.duration);
-
-                oscillator.connect(gainNode);
-                gainNode.connect(masterGain);
-
-                oscillator.start(audioContext.currentTime + a.time);
-                oscillator.stop(audioContext.currentTime + a.time + a.duration);
-                musicNodes.push(oscillator);
-            });
-
-            // Loop the music
-            setTimeout(() => {
-                if (isPlaying) {
-                    createFrenchRomanceMusic();
-                }
-            }, 5600);
-        }
-
-        function playPopSound() {
-            if (!isPlaying) return;
-            initAudio();
-            const oscillator = audioContext.createOscillator();
-            const gainNode = audioContext.createGain();
-
-            oscillator.connect(gainNode);
-            gainNode.connect(audioContext.destination);
-
-            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
-            oscillator.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 0.1);
-
-            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
-
-            oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.1);
-        }
-
-        function playTapSound() {
-            if (!isPlaying) return;
-            initAudio();
-            const oscillator = audioContext.createOscillator();
-            const gainNode = audioContext.createGain();
-
-            oscillator.connect(gainNode);
-            gainNode.connect(audioContext.destination);
-
-            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-            oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.05);
-
-            gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
-
-            oscillator.start(audioContext.currentTime);
-            oscillator.stop(audioContext.currentTime + 0.05);
-        }
-
-        function toggleMusic() {
-            isPlaying = !isPlaying;
-            const btn = document.getElementById('musicBtn');
-            const info = document.getElementById('musicInfo');
-
-            if (isPlaying) {
-                btn.textContent = '🔊';
-                info.textContent = '🎵 French Romance - Playing';
-                createFrenchRomanceMusic();
-            } else {
-                btn.textContent = '🎵';
-                info.textContent = '🎵 French Romance - Paused';
-                musicNodes.forEach(node => {
-                    try {
-                        node.stop();
-                    } catch(e) {}
-                });
-                musicNodes = [];
-            }
-        }
-
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
-    </script>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div><button id="replay">Replay</button><button id="save">Save video</button></div>
+<script>
+const W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
+const SERIF = '"Noto Serif", Georgia, serif', SANS = 'Inter, system-ui, sans-serif', MONO = '"JetBrains Mono", Menlo, monospace';
+const GOLD = '#ffc766';
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const ease = p => 1 - Math.pow(1 - p, 3);
+const smooth = p => p * p * (3 - 2 * p);
+const lerp = (a, b, p) => a + (b - a) * p;
+// same "random" numbers on every run, so each render matches the last
+const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+
+function text(s, x, y, size, o = {}) {
+  const c = o.ctx || g;
+  c.save();
+  c.translate(x, y); c.rotate(o.rot || 0); c.scale(o.sx ?? 1, 1);
+  c.globalAlpha *= o.alpha ?? 1;
+  c.font = `${o.weight || 700} ${size}px ${o.font || SERIF}`;
+  c.textAlign = o.align || 'center'; c.textBaseline = 'middle';
+  c.fillStyle = o.color || '#fff';
+  if (o.glow) { c.shadowColor = o.glowColor || c.fillStyle; c.shadowBlur = o.glow; }
+  c.fillText(s, 0, 0);
+  c.restore();
+}
+
+// The code window. lines: [[startTime, endTime, [[text, colour], ...]], ...]
+const C = { c: '#8a91b8', k: '#ff8ac4', n: '#c9a8ff', f: '#8cc4ff', s: '#b9e88f', t: '#eeeef4' };
+function codeBox(t, o) {
+  const { x, y, w, h, size, lh, lines } = o;
+  g.save();
+  g.beginPath(); g.roundRect(x, y, w, h, 22);
+  g.fillStyle = o.fill || '#090b12'; g.fill();
+  g.strokeStyle = '#2c3040'; g.lineWidth = 2; g.stroke();
+  g.beginPath(); g.moveTo(x, y + 54); g.lineTo(x + w, y + 54); g.stroke();
+  text('new_year.py', x + 28, y + 28, size - 6, { font: MONO, weight: 400, align: 'left', color: '#c9ccdd' });
+  let right = x + w - 28; // counters, laid out right to left
+  for (const [s, color] of o.status) {
+    text(s, right, y + 28, size - 6, { font: MONO, weight: 400, align: 'right', color });
+    g.font = `400 ${size - 6}px ${MONO}`; right -= g.measureText(s).width;
+  }
+  let active = -1;
+  lines.forEach((l, i) => { if (t >= l[0]) active = i; });
+  lines.forEach(([a, b, parts], i) => {
+    const ly = y + 86 + i * lh;
+    if (i === active) { g.fillStyle = 'rgba(90,110,220,.09)'; g.fillRect(x + 2, ly - lh / 2, w - 4, lh); }
+    text(String(i + 1), x + 52, ly, size - 8, { font: MONO, weight: 400, align: 'right', color: '#4a4f66' });
+    const total = parts.reduce((n, p) => n + p[0].length, 0);
+    let left = Math.round(total * prog(t, a, b)), cx = x + 80;
+    g.font = `400 ${size}px ${MONO}`;
+    for (const [s, kind] of parts) {
+      const part = s.slice(0, Math.max(0, left)); left -= s.length;
+      text(part, cx, ly, size, { font: MONO, weight: 400, align: 'left', color: C[kind] });
+      g.font = `400 ${size}px ${MONO}`; cx += g.measureText(part).width;
+    }
+    if (i === active && (t < b || Math.floor(t * 2.5) % 2 === 0)) { g.fillStyle = '#eee'; g.fillRect(cx + 2, ly - size * .55, size * .5, size * 1.1); }
+  });
+  g.restore();
+}
+
+// Player: Replay, and Save video (records the canvas in real time)
+function start(duration, draw, name) {
+  let t0 = performance.now(), rec = null;
+  const save = document.getElementById('save'), still = new URLSearchParams(location.search).get('t');
+  const restart = () => { t0 = performance.now(); };
+  document.getElementById('replay').onclick = restart;
+  save.onclick = () => {
+    if (!window.MediaRecorder || !cv.captureStream) { save.textContent = 'Use desktop Chrome or screen-record'; return; }
+    const type = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+    const chunks = [];
+    rec = new MediaRecorder(cv.captureStream(30), { mimeType: type, videoBitsPerSecond: 14e6 });
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(chunks, { type }));
+      a.download = name + (type.includes('mp4') ? '.mp4' : '.webm');
+      a.click();
+      rec = null; save.disabled = false; save.textContent = 'Save video';
+    };
+    restart(); rec.start(); save.disabled = true; save.textContent = 'Recording… keep this tab open';
+  };
+  const fonts = [`700 40px "Noto Serif"`, `700 40px Inter`, `400 30px "JetBrains Mono"`].map(f => document.fonts.load(f));
+  Promise.race([Promise.allSettled(fonts), new Promise(r => setTimeout(r, 2500))]).then(() => {
+    if (window.setup) setup();
+    if (still !== null) return draw(+still);
+    restart();
+    (function frame() {
+      let t = (performance.now() - t0) / 1000;
+      if (rec && rec.state === 'recording' && t >= duration) rec.stop();
+      draw(rec ? Math.min(t, duration) : t % (duration + .8) > duration ? duration : t % (duration + .8));
+      requestAnimationFrame(frame);
+    })();
+  });
+}
+
+const DURATION = 17;
+const WISHES = ['Happy New Year', 'Feliz Año Nuevo', 'Bonne année', 'नया साल मुबारक', '明けましておめでとう', 'Frohes neues Jahr', 'سنة جديدة سعيدة',
+  '新年快乐', 'Felice anno nuovo', 'Feliz Ano Novo', 'С Новым годом', '새해 복 많이 받으세요', 'Gelukkig Nieuwjaar', 'Gott nytt år', 'Godt nytår', 'Godt nyttår',
+  'Hyvää uutta vuotta', 'Szczęśliwego Nowego Roku', 'Šťastný nový rok', 'Boldog új évet', 'La mulți ani', 'Καλή χρονιά', 'Mutlu yıllar', 'שנה טובה', 'سال نو مبارک',
+  'نیا سال مبارک', 'শুভ নববর্ষ', 'ਨਵਾਂ ਸਾਲ ਮੁਬਾਰਕ', 'નૂતન વર્ષાભિનંદન', 'புத்தாண்டு வாழ்த்துக்கள்', 'నూతన సంవత్సర శుభాకాంక్షలు', 'ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು',
+  'പുതുവത്സരാശംസകൾ', 'नववर्षाच्या शुभेच्छा', 'नयाँ वर्षको शुभकामना', 'สวัสดีปีใหม่', 'Chúc mừng năm mới', 'Selamat Tahun Baru', 'Manigong Bagong Taon', 'Heri ya Mwaka Mpya',
+  'Gelukkige Nuwejaar', 'Gleðilegt nýtt ár', 'Athbhliain faoi mhaise', 'Bliadhna mhath ùr', 'Blwyddyn Newydd Dda', 'Urte berri on', 'Feliç any nou', 'Gëzuar Vitin e Ri',
+  'Sretna Nova godina', 'Srečno novo leto', 'Честита Нова година', 'Щасливого Нового року', 'Laimīgų Naujųjų metų', 'Laimīgu Jauno gadu', 'Head uut aastat', 'Is-sena t-tajba',
+  'Hauʻoli Makahiki Hou', 'გილოცავ ახალ წელს', 'Շնորհավոր Նոր Տարի', 'Šťastný nový rok!'];
+const LINES = [
+  [1.0, 2.3, [['# one wish, 60 languages', 'c']]],
+  [2.4, 2.9, [['for', 'k'], [' wish ', 't'], ['in', 'k'], [' languages:', 't']]],
+  [3.0, 3.8, [[' ', 't'], ['write', 'f'], ['(wish, to=you)', 't']]],
+  [4.7, 5.4, [['camera.', 't'], ['zoom_out', 'f'], ['()', 't']]],
+  [6.4, 7.0, [['wait_until', 'f'], ['(', 't'], ['"00:00"', 's'], [')', 't']]],
+  [7.6, 8.1, [['sky.', 't'], ['explode', 'f'], ['(wishes)', 't']]],
+  [12.0, 12.6, [['sky.', 't'], ['draw', 'f'], ['(', 't'], ['2027', 'n'], [')', 't']]],
+];
+const HORIZON = 1265;
+const COLORS = ['#ffd27a', '#ff6a6a', '#fff1d6'];
+let sprites, city, wall, numeral;
+const mirror = canvas(270, 317).getContext('2d');
+
+function sprite(s, color, size) {
+  const m = canvas(10, 10).getContext('2d'); m.font = `700 ${size}px ${SERIF}`;
+  const c = canvas(Math.ceil(m.measureText(s).width) + 20, size * 2), x = c.getContext('2d');
+  x.font = m.font; x.textBaseline = 'middle'; x.textAlign = 'center';
+  x.shadowColor = color; x.shadowBlur = size * .5; x.fillStyle = color;
+  x.fillText(s, c.width / 2, c.height / 2);
+  return c;
+}
+
+// rows of wishes, used for the text wall and to fill the big 2027
+function rows(w, h, size, color, seed) {
+  const c = canvas(w, h), x = c.getContext('2d');
+  x.font = `700 ${size}px ${SERIF}`; x.textBaseline = 'middle'; x.fillStyle = color;
+  for (let y = size / 2, r = 0; y < h; y += size * 1.15, r++) {
+    for (let px = -rnd(r + seed) * 200, i = r * 7; px < w; i++) {
+      const s = WISHES[i % WISHES.length]; x.fillText(s, px, y); px += x.measureText(s).width + size * .7;
+    }
+  }
+  return c;
+}
+
+function makeCity() {
+  const c = canvas(W, 420), x = c.getContext('2d');
+  for (let layer = 0; layer < 2; layer++) {
+    for (let i = 0, px = -10; px < W; i++) {
+      const s = layer * 500 + i, w = 22 + 48 * rnd(s);
+      const mid = Math.exp(-Math.pow((px - 560) / 270, 2));
+      const h = 50 + 70 * rnd(s + 1) + mid * (80 + 190 * rnd(s + 2));
+      x.fillStyle = layer ? '#241a20' : '#3a2b31';
+      x.fillRect(px, 420 - h, w, h);
+      if (rnd(s + 3) > .8) x.fillRect(px + w / 2 - 2, 420 - h - 40, 4, 40);
+      for (let wy = 420 - h + 8; wy < 412; wy += 11) for (let wx = px + 4; wx < px + w - 5; wx += 9) {
+        const r = rnd(wx * 3.1 + wy * 7.7 + layer);
+        if (r > .5) { x.fillStyle = r > .8 ? '#ffe3ae' : '#a9825c'; x.fillRect(wx, wy, 4, 5); }
+      }
+      px += w - 6 * rnd(s + 4);
+    }
+  }
+  return c;
+}
+
+window.setup = () => {
+  sprites = COLORS.map(col => WISHES.map(s => sprite(s, col, 22)));
+  city = makeCity();
+  wall = rows(2400, 2200, 34, '#f4ecdc', 3);
+  numeral = canvas(W, 480);
+  const x = numeral.getContext('2d');
+  x.drawImage(rows(W, 480, 17, '#ffd08a', 9), 0, 0);
+  x.drawImage(rows(W, 480, 17, '#ffd08a', 31), 3, 8);
+  x.globalCompositeOperation = 'destination-in';
+  x.font = `800 390px ${SANS}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('2027', 540, 240);
+  x.globalCompositeOperation = 'destination-over';
+  x.font = `800 390px ${SANS}`; x.fillStyle = 'rgba(255,190,100,.5)'; x.fillText('2027', 540, 240);
+};
+
+// [time, x, y, radius, colour]
+const BURSTS = [[8.0, 540, 610, 430, 0], [9.0, 250, 620, 400, 1], [9.2, 800, 520, 360, 2], [9.9, 500, 660, 390, 0], [10.3, 260, 480, 350, 2],
+  [10.6, 820, 690, 340, 1], [11.0, 620, 530, 460, 2], [11.4, 230, 700, 350, 0], [11.6, 880, 520, 330, 1], [12.2, 540, 640, 480, 0]];
+
+function fireworks(t) {
+  g.save();
+  BURSTS.forEach(([born, x, y, r, col], k) => {
+    const age = t - born;
+    if (age > -.8 && age < 0) { // rocket trail
+      const p = 1 + age / .8, ry = lerp(HORIZON - 80, y, ease(p));
+      g.strokeStyle = 'rgba(255,200,120,.8)'; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(x, ry); g.lineTo(x, ry + 120 * (1 - p) + 10); g.stroke();
+    }
+    if (age < 0 || age > 3) return;
+    const grow = ease(clamp(age / 1.1)), fade = clamp(1 - (age - 1) / 1.8);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 130; i++) {
+      const s = k * 300 + i, a = rnd(s) * 6.283, d = r * (.25 + .75 * Math.sqrt(rnd(s + 1))) * grow;
+      const px = x + Math.cos(a) * d, py = y + 50 + Math.sin(a) * d + 45 * age * age;
+      g.globalAlpha = fade * .72;
+      g.strokeStyle = COLORS[col]; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(px - Math.cos(a) * d * .35, py - Math.sin(a) * d * .35); g.lineTo(px, py); g.stroke();
+      const img = sprites[col][s % WISHES.length], flip = Math.cos(a) < 0 ? Math.PI : 0;
+      g.save(); g.translate(px, py); g.rotate(a + flip); g.scale(.75, .75); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore();
+    }
+    glow(x, y, 130 * (1 - clamp(age / .9)), '255,240,210', 1);
+  });
+  g.restore();
+}
+
+function glow(x, y, r, rgb, a) {
+  if (r <= 0 || a <= 0) return;
+  const grad = g.createRadialGradient(x, y, 0, x, y, r);
+  grad.addColorStop(0, `rgba(${rgb},${a})`); grad.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = grad; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+// opening: wishes typed one by one, the list scrolling up
+const STARTS = [1.0, 2.2, 2.75, 3.25, 3.8, 4.3, 4.8];
+function typing(t) {
+  if (t < 1 || t > 5.4) return;
+  let i = 0; while (i < 6 && t >= STARTS[i + 1]) i++;
+  const p = prog(t, STARTS[i], STARTS[i] + (i ? .4 : .9));
+  const scroll = i < 2 ? i : 1 + ease(prog(t, STARTS[i], STARTS[i] + .3)) + (i - 2);
+  const zoom = lerp(1, .5, smooth(prog(t, 4.9, 5.4)));
+  g.save(); g.globalAlpha = 1 - prog(t, 5.05, 5.4);
+  g.translate(540, 600); g.scale(zoom, zoom); g.translate(-540, -600);
+  for (let k = 0; k <= i; k++) {
+    const chars = Array.from(WISHES[k]), s = k === i ? chars.slice(0, Math.ceil(chars.length * p)).join('') : WISHES[k];
+    const y = 660 + (k - scroll) * 165, a = clamp((y - 300) / 130);
+    text(s, 540, y, 84, { alpha: a, glow: 22, color: '#f4f1ea' });
+    if (k === i) {
+      g.font = `700 84px ${SERIF}`;
+      g.fillStyle = GOLD; g.fillRect(540 + g.measureText(s).width / 2 + 8, y - 48, 7, 96);
+    }
+  }
+  g.restore();
+}
+
+// camera pulls back: a wall of wishes that rounds into a golden ball
+function zoomOut(t) {
+  if (t < 5.05 || t > 8.05) return;
+  const z = lerp(1.7, .42, ease(prog(t, 5.05, 6.6)));
+  const round = smooth(prog(t, 6.0, 6.9)), shrink = smooth(prog(t, 7.3, 8.0));
+  g.save();
+  g.globalAlpha = prog(t, 5.05, 5.4);
+  g.beginPath();
+  g.rect(0, 320, W, H); g.clip(); g.beginPath(); // keep the title area clear
+  g.arc(540, 620, lerp(1400, 290 * (1 - .5 * shrink), round), 0, 6.283);
+  g.clip();
+  const s = z * (1 - .5 * shrink);
+  g.translate(540, 620); g.scale(s, s);
+  g.filter = `sepia(${round}) saturate(${1 + 2 * round}) brightness(${1 + .5 * shrink})`;
+  g.drawImage(wall, -1200, -1100);
+  g.restore();
+  glow(540, 610, 420, '255,200,110', .18 * round + .5 * shrink);
+}
+
+function finale(t) {
+  if (t < 12.5) return;
+  const N = 36, M = 16, tw = numeral.width / N, th = numeral.height / M;
+  g.save();
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+    const s = i * 97 + j, p = ease(prog(t, 12.5 + rnd(s) * .4, 13.4 + rnd(s) * .4));
+    const a = rnd(s + 1) * 6.283, r = 150 + 450 * rnd(s + 2);
+    g.globalAlpha = p;
+    g.drawImage(numeral, i * tw, j * th, tw, th,
+      lerp(540 + Math.cos(a) * r, i * tw, p), lerp(610 + Math.sin(a) * r, 360 + j * th, p), tw + 1, th + 1);
+  }
+  g.globalCompositeOperation = 'lighter'; g.filter = 'blur(14px)'; g.globalAlpha = .45 * prog(t, 13.2, 14);
+  g.drawImage(numeral, 0, 360);
+  g.restore();
+}
+
+function scene(t) {
+  const rise = 360 * (1 - ease(prog(t, 5.6, 7.0))), party = prog(t, 8.0, 8.8);
+  const sky = g.createLinearGradient(0, 0, 0, HORIZON);
+  sky.addColorStop(0, '#02040c'); sky.addColorStop(1, '#070a16');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${.1 + .35 * rnd(i + 2)})`; g.fillRect(rnd(i) * W, rnd(i + 1) * HORIZON, 2, 2); }
+  glow(120, 1130, 520, '190,30,40', .55 * party);
+  glow(860, 1150, 560, '170,35,45', .5 * party);
+  glow(560 + 40 * Math.sin(t), 1010, 260, '230,190,180', .22 * party);
+  g.save(); g.lineCap = 'round';
+  for (let i = 0; i < 26; i++) { // streaks launched behind the city
+    const age = (t + rnd(i) * 3) % 1.6, x = rnd(i + 5) * W, lean = (rnd(i + 6) - .5) * 260;
+    if (t < 8 || age > 1) continue;
+    g.strokeStyle = `rgba(255,185,90,${(1 - age) * party})`; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(x + lean * age, HORIZON - 420 * age); g.lineTo(x + lean * (age - .15), HORIZON - 420 * (age - .15)); g.stroke();
+  }
+  g.restore();
+  zoomOut(t);
+  fireworks(t);
+  finale(t);
+  if (t > 5.6) g.drawImage(city, 0, HORIZON - 420 + rise);
+}
+
+function water(t) {
+  if (t < 5.6) return;
+  g.save();
+  g.fillStyle = '#05060d'; g.fillRect(0, HORIZON, W, H - HORIZON);
+  // copy the sky once at quarter size, then ripple that copy (much faster than reading the canvas per slice)
+  mirror.clearRect(0, 0, 270, 317);
+  mirror.drawImage(cv, 0, 0, W, HORIZON, 0, 0, 270, 317);
+  for (let y = 0; y < H - HORIZON; y += 6) {
+    const dx = Math.sin(y * .09 + t * 3) * (3 + y * .03);
+    g.globalAlpha = .55 * (1 - y / 900);
+    g.drawImage(mirror.canvas, 0, (HORIZON - 6 - y * 1.3) / 4, 270, 1.5, dx, HORIZON + y, W, 6);
+  }
+  g.restore();
+}
+
+function draw(t) {
+  scene(t);
+  water(t);
+  typing(t);
+  const ty = lerp(830, 178, ease(prog(t, .5, 1.2)));
+  const a = 1 - prog(t, 12.6, 13.0), shadow = { font: SANS, glow: 18, glowColor: '#000' };
+  text('POV: I wished you', 540, ty, 62, { ...shadow, alpha: a });
+  g.font = `700 62px ${SANS}`;
+  const w1 = g.measureText('Happy New Year ').width, w2 = g.measureText('2,027 times').width, x = 540 - (w1 + w2) / 2;
+  text('Happy New Year ', x, ty + 76, 62, { ...shadow, align: 'left', color: GOLD, alpha: a });
+  text('2,027 times', x + w1, ty + 76, 62, { ...shadow, align: 'left', alpha: a });
+  text('Happy New Year', 540, 250, 100, { ...shadow, alpha: prog(t, 13.1, 13.6) });
+  if (t >= 1) {
+    const langs = t < 5 ? STARTS.filter(s => t >= s).length : Math.round(lerp(7, 60, prog(t, 5, 6.4)));
+    const times = t < 5 ? langs : t < 8.3 ? Math.round(lerp(7, 227, prog(t, 5, 6.6))) : Math.round(lerp(227, 2027, prog(t, 8.3, 12.6)));
+    codeBox(t, { x: 60, y: 1352, w: 960, h: 338, size: 26, lh: 39, fill: 'rgba(8,9,18,.82)', lines: LINES,
+      status: [[' / 2,027 times', '#7b8099'], [times.toLocaleString('en-US'), GOLD], [' / 60 languages ', '#7b8099'], [String(langs), GOLD]] });
+  }
+  g.fillStyle = `rgba(0,0,0,${prog(t, 16.5, 17)})`; g.fillRect(0, 0, W, H);
+}
+start(DURATION, draw, 'new-year-2027');
+</script>
+<style>
+#gift{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:9}
+#gift div{font-size:90px}
+#gift button{background:#ffc766}
+#c+div{display:none}
+</style>
+<div id="gift"><div>🎁</div><button>Tap to open</button></div>
+<audio id="song" src="song.m4a" loop preload="auto"></audio>
+<script>
+document.getElementById('gift').onclick = e => {
+  e.currentTarget.remove();
+  document.getElementById('song').play();
+  document.getElementById('replay').click();
+};
+const oldWater = water;
+water = t => {
+  oldWater(t);
+  const o = { alpha: prog(t, 13.4, 14.2), glow: 14, glowColor: '#000' };
+  text('Wishing you 365 days of happiness', 540, 930, 46, o);
+  text('and success 💫', 540, 1000, 46, o);
+  text('Nakita', 540, 1100, 84, { ...o, color: GOLD });
+};
+const oldText = text;
+text = (s, ...rest) => {
+  if (!/^(POV|Happy New Year $|2,027 times)/.test(s)) oldText(s, ...rest);
+};
+</script>
 </body>
 </html>
 
