@@ -351,18 +351,27 @@ start(DURATION, draw, 'new-year-2027');
 <div id="gift"><div>🎁</div><button>Tap to open</button></div>
 <audio id="song" src="song.m4a" loop preload="auto"></audio>
 <script>
-document.getElementById('gift').onclick = e => {
-  const gift = e.currentTarget;
-  const btn = gift.querySelector('button');
-  const song = document.getElementById('song');
-  btn.textContent = 'Loading…';
-  song.onplaying = () => {
-    song.onplaying = null;
-    gift.remove();
-    document.getElementById('replay').click();
-  };
-  song.play().catch(() => btn.textContent = 'Tap to open');
-};
+const gift = document.getElementById('gift');
+const btn = gift.querySelector('button');
+const song = document.getElementById('song');
+btn.textContent = 'Loading…';
+btn.disabled = true;
+gift.onclick = null;
+
+fetch('song.m4a')
+  .then(r => r.ok ? r.blob() : Promise.reject())
+  .then(file => {
+    song.src = URL.createObjectURL(file);
+    btn.textContent = 'Tap to open';
+    btn.disabled = false;
+    gift.onclick = () => {
+      song.play();
+      gift.remove();
+      document.getElementById('replay').click();
+    };
+  })
+  .catch(() => btn.textContent = 'Song not found');
+
 const oldWater = water;
 water = t => {
   oldWater(t);
