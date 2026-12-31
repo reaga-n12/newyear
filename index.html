@@ -352,9 +352,16 @@ start(DURATION, draw, 'new-year-2027');
 <audio id="song" src="song.m4a" loop preload="auto"></audio>
 <script>
 document.getElementById('gift').onclick = e => {
-  e.currentTarget.remove();
-  document.getElementById('song').play();
-  document.getElementById('replay').click();
+  const gift = e.currentTarget;
+  const btn = gift.querySelector('button');
+  const song = document.getElementById('song');
+  btn.textContent = 'Loading…';
+  song.onplaying = () => {
+    song.onplaying = null;
+    gift.remove();
+    document.getElementById('replay').click();
+  };
+  song.play().catch(() => btn.textContent = 'Tap to open');
 };
 const oldWater = water;
 water = t => {
